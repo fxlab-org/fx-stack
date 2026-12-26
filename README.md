@@ -1,6 +1,6 @@
 # FX Stack
 
-A set of agent skills that together cover a full development workflow: question the plan, build it with sane defaults, keep the build green, test what matters, check it in a real browser, review it, audit its security and commit it.
+A set of agent skills that together cover a full development workflow: question the plan, build it with sane defaults, keep the build green, test what matters, verify what your agents write, check it in a real browser, review it, audit its security and commit it.
 
 Each skill is a plain folder with a `SKILL.md` ([Agent Skills](https://agentskills.io) format), so it works in **Claude Code**, **Codex**, **OpenCode** and any agent that reads skills. No account, no server, no app required: install them and ask your agent in plain words.
 
@@ -47,6 +47,7 @@ In workflow order:
 | [`fxdocker`](skills/fxdocker/) | Write a docker compose for local development (free port, latest image, no volumes) | "give me a docker compose for Postgres" |
 | [`fxbuild`](skills/fxbuild/) | Run the build and fix its errors and lint errors until it passes | "check the build" |
 | [`fxtest`](skills/fxtest/) | Write only the essential tests per feature and run just the affected ones while working, so the suite doesn't grow out of control | "add tests for this endpoint" |
+| [`fxverify`](skills/fxverify/) | Verify agent-written code as it comes instead of reading it line by line: a frontier model writes the contract and the tests, an everyday model codes until they pass and can't touch them, and you get the short list of what a person must review. In a rewrite, it compares the old and new versions | "verify what the agent writes" |
 | [`fxbrowser`](skills/fxbrowser/) | Test the feature in a real browser (Chrome DevTools MCP or Playwright) | "test it in the browser" |
 | [`fxreview`](skills/fxreview/) | Review the current diff, branch or PR with a fixed checklist; a report by severity, no code changes | "review my changes" |
 | [`fxsecurity`](skills/fxsecurity/) | Audit a whole project before making it public or deploying it; a report by severity, no code changes | "is it safe to publish this?" |
