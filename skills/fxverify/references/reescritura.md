@@ -33,4 +33,4 @@ Para una reescritura, una migración o un cambio interno que no debe notarse des
 
 Solo si la persona lo aprueba: la vieja responde, la nueva recibe una copia de la petición sin efectos y se registra en qué punto se separan, no el contenido. El tráfico se pasa poco a poco, con la vieja lista para volver.
 
-Anthropic pasó así su API de mensajes a Rust: la versión nueva cumplía cerca del 98 % de sus pruebas y solo coincidía en una cuarta parte de las entradas reales ([Migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust)).
+Anthropic pasó así su API de mensajes a Rust: la versión nueva pasaba cerca del 98 % de sus pruebas, pero con peticiones reales lo que preparaba para el modelo solo era igual al de la vieja en una cuarta parte ([Migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust)).
