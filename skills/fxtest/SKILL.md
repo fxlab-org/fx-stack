@@ -2,7 +2,7 @@
 name: fxtest
 description: Reglas para escribir y correr tests sin que la suite crezca sin control. Usar al añadir tests, al terminar una funcionalidad o cuando la suite se vuelve lenta.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # fxtest
@@ -16,6 +16,7 @@ Los tests crecen con las funcionalidades, no sin límite.
 - Unitarios solo para lógica pura con ramas reales (parsers, mapeos, reglas). No para cableado.
 - Si un archivo ya cubre el módulo, amplíalo; no crees otro que repita casos.
 - Comprueba comportamiento (status, mensaje, campos clave), no la implementación ni snapshots enormes.
+- Si con eso no basta (dinero, permisos, un formato que viene de fuera, una reescritura, una API que usan otros), elige otra forma de testing con `references/formas-de-testing.md`.
 
 ## Cuándo correr
 
