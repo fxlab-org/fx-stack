@@ -56,6 +56,29 @@ In workflow order:
 
 Some skills are written in Spanish and others in English; agents follow both, and they answer in your language.
 
+## Make it yours
+
+Fork it, adapt it and install from your fork:
+
+```bash
+gh repo fork fxlab-org/fx-stack --clone   # or the Fork button and git clone
+cd fx-stack
+./install.sh
+```
+
+- **Your skills.** Edit the ones you use in a different way and add your own as new folders in `skills/`; `fxskill-creator` helps your agent write them. To leave some out, install only the ones you want instead of deleting the rest.
+- **Your prefix.** Set `PREFIX` at the top of `install.sh` (`$prefix` in `install.ps1`). With `ab`, `fxtest` is installed as `abtest` and your pack can live next to the original. Don't rename the folders in `skills/`: on every update git would bring new files back under the old names.
+- **Up to date.** Merge what changed in the original and install again. You only get conflicts where both changed the same lines:
+
+  ```bash
+  git remote add upstream https://github.com/fxlab-org/fx-stack.git   # only once; gh repo fork already did it
+  git fetch upstream
+  git merge upstream/main
+  ./install.sh
+  ```
+
+If you keep the `fx` prefix, installing your fork replaces the original's skills, and the other way around. The [MIT license](LICENSE) only asks you to keep its notice.
+
 ## Works with FX Planner, doesn't need it
 
 FX Stack stands on its own. If you also use **FX Planner** (a project and task planner built to work with coding agents), its own skills teach your agent to take tasks, report progress and finish them, and FX Stack covers the rest of the work in between. Neither requires the other.
