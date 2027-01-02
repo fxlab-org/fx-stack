@@ -13,6 +13,7 @@
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills"
+PREFIX=fx # in a fork, your own: with PREFIX=ab, fxtest is installed as abtest
 MARKER=".fx-stack"
 MODE=copy
 FORCE=0
@@ -34,6 +35,11 @@ case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
         if [ "$MODE" = link ]; then echo "On Windows use install.ps1 -Link (ln -s copies here)" >&2; exit 1; fi ;;
 esac
+
+if [ "$MODE" = link ] && [ "$PREFIX" != fx ]; then
+    echo "--link can't rename the skills: install a copy, or go back to PREFIX=fx" >&2
+    exit 1
+fi
 
 if [ -n "${FX_STACK_DESTS:-}" ]; then
     IFS=':' read -r -a DESTS <<< "$FX_STACK_DESTS"
@@ -68,10 +74,19 @@ is_ours() {
     fi
 }
 
+# With another prefix, renames every skill this repo has wherever a copied text mentions it.
+SUFFIXES="$(for d in "$SRC"/fx*/; do basename "$d"; done | sed 's/^fx//' | paste -sd '|' -)"
+rename_mentions() {
+    find "$1" -type f -name '*.md' | while IFS= read -r file; do
+        sed -E -e ':a' -e "s/(^|[^[:alnum:]_-])fx($SUFFIXES)([^[:alnum:]_-]|$)/\1$PREFIX\2\3/" -e 'ta' "$file" > "$file.tmp"
+        mv "$file.tmp" "$file"
+    done
+}
+
 for dest in "${DESTS[@]}"; do
     mkdir -p "$dest"
     for name in "${NAMES[@]}"; do
-        target="$dest/$name"
+        target="$dest/${name/#fx/$PREFIX}"
 
         if [ "$UNINSTALL" = 1 ]; then
             if [ -L "$target" ] || [ -e "$target" ]; then
@@ -101,6 +116,7 @@ for dest in "${DESTS[@]}"; do
             echo "Linked $name -> $target"
         else
             cp -R "$SRC/$name" "$target"
+            if [ "$PREFIX" != fx ]; then rename_mentions "$target"; fi
             echo "fx-stack" > "$target/$MARKER"
             echo "Copied $name -> $target"
         fi

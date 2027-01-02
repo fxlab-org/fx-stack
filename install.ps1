@@ -17,6 +17,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $src = Join-Path $PSScriptRoot "skills"
+$prefix = "fx" # in a fork, your own: with "ab", fxtest is installed as abtest
 $marker = ".fx-stack"
 $destinations = @(
     (Join-Path $env:USERPROFILE ".claude\skills"),
@@ -28,6 +29,18 @@ $all = Get-ChildItem -Directory $src | Where-Object { Test-Path (Join-Path $_.Fu
 if (-not $Names -or $Names.Count -eq 0) { $Names = $all }
 foreach ($name in $Names) {
     if ($all -notcontains $name) { throw "Unknown skill: $name" }
+}
+
+if ($Link -and $prefix -ne "fx") { throw "-Link can't rename the skills: install a copy, or go back to the fx prefix" }
+
+# With another prefix, renames every skill this repo has wherever a copied text mentions it.
+function Rename-Mentions([string] $folder) {
+    $suffixes = ($all | Where-Object { $_ -like "fx*" } | ForEach-Object { $_.Substring(2) }) -join "|"
+    Get-ChildItem -Recurse -File -Filter "*.md" $folder | ForEach-Object {
+        $text = [System.IO.File]::ReadAllText($_.FullName)
+        $text = $text -creplace "(?<![\w-])fx(?=($suffixes)(?![\w-]))", $prefix
+        [System.IO.File]::WriteAllText($_.FullName, $text)
+    }
 }
 
 function Test-Ours([System.IO.FileSystemInfo] $item, [string] $name) {
@@ -49,7 +62,7 @@ foreach ($dest in $destinations) {
     if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
 
     foreach ($name in $Names) {
-        $target = Join-Path $dest $name
+        $target = Join-Path $dest ($name -creplace "^fx", $prefix)
         $source = Join-Path $src $name
         $existing = Get-Item $target -Force -ErrorAction SilentlyContinue
 
@@ -76,6 +89,7 @@ foreach ($dest in $destinations) {
         }
         else {
             Copy-Item -Recurse $source $target
+            if ($prefix -ne "fx") { Rename-Mentions $target }
             Set-Content -Path (Join-Path $target $marker) -Value "fx-stack"
             Write-Host "Copied $name -> $target" -ForegroundColor Green
         }
